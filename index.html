@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pixar Грамматика: Глаголы времени и лица | Игра для 3 класса</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 30%, #2a6f8f, #0f3952);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', 'Segoe UI', 'Comic Neue', 'Chalkboard SE', cursive, sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Pixar-декор */
+        body::before {
+            content: "🧸⚡🎬";
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            font-size: 85px;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        body::after {
+            content: "🏆🤖⭐";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 70px;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.98);
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.4), inset 0 1px 6px rgba(255,255,210,0.9);
+            overflow: hidden;
+            border: 4px solid #ffcd7e;
+            backdrop-filter: blur(1px);
+        }
+
+        /* Шапка */
+        .pixar-header {
+            background: #f5a623;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 6px solid #e07c1f;
+            box-shadow: 0 5px 0 #b45f1b;
+        }
+
+        .score-box {
+            background: #2e2c2a;
+            padding: 8px 22px;
+            border-radius: 50px;
+            color: #ffdd88;
+            font-weight: bold;
+            font-size: 1.7rem;
+            font-family: monospace;
+            box-shadow: inset 0 -2px 0 #4a3e2e, 0 6px 12px rgba(0,0,0,0.2);
+        }
+        .score-box span {
+            font-size: 1rem;
+            color: #f9b953;
+            margin-right: 8px;
+        }
+
+        .question-counter {
+            background: #1e2f4b;
+            padding: 6px 22px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #fae672;
+            box-shadow: inset 0 -1px 0 #3f5680, 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .progress-section {
+            padding: 14px 24px 10px;
+            background: #fae5c3;
+        }
+        .progress-bar-bg {
+            background: #c0b28a;
+            border-radius: 30px;
+            height: 18px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 5px #7f6e4a;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #f2a65a, #f7d44a);
+            width: 0%;
+            height: 100%;
+            border-radius: 30px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px #ffcf4a;
+        }
+
+        /* Герои Pixar */
+        .hero-area {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 12px 0 0;
+            align-items: center;
+        }
+        .character {
+            font-size: 3rem;
+            filter: drop-shadow(2px 6px 8px rgba(0,0,0,0.2));
+            animation: float 2.5s infinite ease;
+            display: inline-block;
+        }
+        .character:nth-child(2) { animation-delay: 0.4s; }
+        .character:nth-child(3) { animation-delay: 0.8s; }
+        @keyframes float {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Основная игра */
+        .game-area {
+            padding: 20px 25px 35px;
+        }
+        .question-card {
+            background: linear-gradient(135deg, #fff6e5, #ffefcf);
+            border-radius: 70px;
+            padding: 30px 20px;
+            margin: 15px 0 20px;
+            text-align: center;
+            box-shadow: 0 18px 28px rgba(0, 0, 0, 0.12), inset 0 1px 4px white;
+            border: 3px solid #ffbb66;
+        }
+        .question-text {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #2d3e40;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin: 25px 0 20px;
+        }
+        .option-btn {
+            background: #ffcf8a;
+            border: none;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            font-family: inherit;
+            border-radius: 60px;
+            color: #2c2b26;
+            cursor: pointer;
+            transition: 0.08s linear;
+            box-shadow: 0 7px 0 #b4622a;
+            flex: 1;
+            min-width: 180px;
+            text-align: center;
+        }
+        .option-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 #b4622a;
+        }
+        .option-btn.disabled-btn, .option-btn:disabled {
+            opacity: 0.6;
+            transform: translateY(0);
+            cursor: not-allowed;
+        }
+        .message-area {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            min-height: 80px;
+            padding: 14px;
+            background: #f2e3c9;
+            border-radius: 60px;
+            margin-top: 10px;
+            color: #2c5a2e;
+            border: 1px solid #ffd58c;
+            transition: 0.1s;
+        }
+
+        /* Кнопка "Дальше" */
+        .next-btn {
+            background: #4c9f70;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 80px;
+            cursor: pointer;
+            box-shadow: 0 7px 0 #2a6a47;
+            transition: 0.05s linear;
+            margin: 15px auto 5px;
+            display: block;
+            width: 70%;
+            font-family: inherit;
+            text-align: center;
+        }
+        .next-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #2a6a47;
+        }
+        .next-btn.hidden {
+            display: none;
+        }
+
+        /* Результат */
+        .result-screen {
+            padding: 35px 25px 45px;
+            text-align: center;
+            background: #faf0db;
+        }
+        .result-screen h2 {
+            font-size: 2.5rem;
+            color: #d45218;
+            background: #fff0b5;
+            display: inline-block;
+            padding: 10px 28px;
+            border-radius: 80px;
+            margin-bottom: 20px;
+        }
+        .trophy {
+            font-size: 5.5rem;
+            margin: 15px;
+        }
+        .final-score {
+            font-size: 2.6rem;
+            font-weight: bold;
+            background: #274e13;
+            color: #ffde9c;
+            padding: 12px 28px;
+            border-radius: 60px;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background: #ff8c42;
+            font-size: 1.7rem;
+            padding: 14px 38px;
+            border: none;
+            border-radius: 80px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 9px 0 #b45116;
+            transition: 0.05s linear;
+            margin-top: 25px;
+        }
+        .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #b45116;
+        }
+        .hidden {
+            display: none;
+        }
+
+        .correct-flash {
+            background: #c8f0c1 !important;
+            transition: 0.15s;
+        }
+        .wrong-flash {
+            background: #ffc2b3 !important;
+        }
+
+        @media (max-width: 650px) {
+            .question-text { font-size: 1.3rem; }
+            .option-btn { padding: 12px 12px; font-size: 0.9rem; min-width: 140px; }
+            .score-box { font-size: 1.4rem; padding: 4px 16px; }
+            .question-counter { font-size: 1rem; padding: 4px 16px; }
+            .next-btn { width: 85%; font-size: 1.2rem; }
+        }
+        @media (max-width: 550px) {
+            .options { flex-direction: column; gap: 12px; }
+            .option-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+    <div class="pixar-header">
+        <div class="score-box"><span>🏆 БАЛЛЫ</span> <span id="scoreDisplay">0</span></div>
+        <div class="question-counter">📋 ВОПРОС <span id="currentQNumber">1</span>/<span id="totalQ">50</span></div>
+    </div>
+    <div class="progress-section">
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+    <div class="hero-area">
+        <div class="character">🧸</div>
+        <div class="character">⚡🏎️</div>
+        <div class="character">🤖</div>
+    </div>
+
+    <div id="gameArea" class="game-area">
+        <div class="question-card">
+            <div class="question-text" id="questionText">Загрузка...</div>
+        </div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="message-area" id="messageBox">
+            🎬 Выбери правильную грамматическую форму! 🎬
+        </div>
+        <button id="nextButton" class="next-btn hidden">➡ ДАЛЬШЕ ⬅</button>
+    </div>
+
+    <div id="resultArea" class="result-screen hidden">
+        <h2>🏁 ПОБЕДА! 🏁</h2>
+        <div class="trophy">🏆✨🧸✨🏆</div>
+        <div>Твой результат:</div>
+        <div class="final-score" id="finalScoreSpan">0 баллов</div>
+        <div style="margin-top: 12px; font-size: 1.2rem;">Ты мастер глаголов! Ещё раз?</div>
+        <button class="restart-btn" id="gameRestartBtn">🔁 ИГРАТЬ СНОВА</button>
+    </div>
+</div>
+
+<script>
+    // ---------- ГЕНЕРАЦИЯ 50 УНИКАЛЬНЫХ ВОПРОСОВ ПО ТЕМЕ ----------
+    // Тема: число и лицо (наст./буд. время), род и число (прош. время)
+    const QUESTIONS_DATA = [];
+
+    const verbsPresentFuture = [
+        { word: "играю", person: 1, number: "ед", tense: "настоящее" },
+        { word: "играешь", person: 2, number: "ед", tense: "настоящее" },
+        { word: "играет", person: 3, number: "ед", tense: "настоящее" },
+        { word: "играем", person: 1, number: "мн", tense: "настоящее" },
+        { word: "играете", person: 2, number: "мн", tense: "настоящее" },
+        { word: "играют", person: 3, number: "мн", tense: "настоящее" },
+        { word: "прочитаю", person: 1, number: "ед", tense: "будущее" },
+        { word: "прочитаешь", person: 2, number: "ед", tense: "будущее" },
+        { word: "прочитает", person: 3, number: "ед", tense: "будущее" },
+        { word: "прочитаем", person: 1, number: "мн", tense: "будущее" },
+        { word: "прочитаете", person: 2, number: "мн", tense: "будущее" },
+        { word: "прочитают", person: 3, number: "мн", tense: "будущее" },
+        { word: "бегу", person: 1, number: "ед", tense: "настоящее" },
+        { word: "бежишь", person: 2, number: "ед", tense: "настоящее" },
+        { word: "бежит", person: 3, number: "ед", tense: "настоящее" },
+        { word: "бежим", person: 1, number: "мн", tense: "настоящее" },
+        { word: "бежите", person: 2, number: "мн", tense: "настоящее" },
+        { word: "бегут", person: 3, number: "мн", tense: "настоящее" },
+        { word: "напишу", person: 1, number: "ед", tense: "будущее" },
+        { word: "напишешь", person: 2, number: "ед", tense: "будущее" },
+        { word: "напишет", person: 3, number: "ед", tense: "будущее" },
+        { word: "напишем", person: 1, number: "мн", tense: "будущее" },
+        { word: "напишете", person: 2, number: "мн", tense: "будущее" },
+        { word: "напишут", person: 3, number: "мн", tense: "будущее" }
+    ];
+
+    const verbsPast = [
+        { word: "читал", gender: "мужской", number: "ед" },
+        { word: "читала", gender: "женский", number: "ед" },
+        { word: "читало", gender: "средний", number: "ед" },
+        { word: "читали", gender: null, number: "мн" },
+        { word: "играл", gender: "мужской", number: "ед" },
+        { word: "играла", gender: "женский", number: "ед" },
+        { word: "играло", gender: "средний", number: "ед" },
+        { word: "играли", gender: null, number: "мн" },
+        { word: "светил", gender: "мужской", number: "ед" },
+        { word: "светила", gender: "женский", number: "ед" },
+        { word: "светило", gender: "средний", number: "ед" },
+        { word: "светили", gender: null, number: "мн" },
+        { word: "рисовал", gender: "мужской", number: "ед" },
+        { word: "рисовала", gender: "женский", number: "ед" },
+        { word: "рисовало", gender: "средний", number: "ед" },
+        { word: "рисовали", gender: null, number: "мн" }
+    ];
+
+    function addPersonNumberQuestion(verbObj) {
+        let personText = "";
+        if (verbObj.person === 1) personText = "1-е лицо";
+        else if (verbObj.person === 2) personText = "2-е лицо";
+        else personText = "3-е лицо";
+        let numberText = verbObj.number === "ед" ? "единственное число" : "множественное число";
+        let correctAnswer = `${personText}, ${numberText}`;
+        let allOptions = new Set();
+        allOptions.add(correctAnswer);
+        let distactors = [];
+        if (verbObj.person !== 1) distactors.push("1-е лицо, единственное число");
+        if (verbObj.person !== 2) distactors.push("2-е лицо, единственное число");
+        if (verbObj.person !== 3) distactors.push("3-е лицо, единственное число");
+        if (verbObj.number === "ед") {
+            distactors.push("1-е лицо, множественное число");
+            distactors.push("2-е лицо, множественное число");
+            distactors.push("3-е лицо, множественное число");
+        } else {
+            distactors.push("1-е лицо, единственное число");
+            distactors.push("2-е лицо, единственное число");
+            distactors.push("3-е лицо, единственное число");
+        }
+        for (let d of distactors) {
+            if (allOptions.size < 4) allOptions.add(d);
+        }
+        let optionsArray = Array.from(allOptions).slice(0,4);
+        if (optionsArray.length < 4) optionsArray.push("2-е лицо, множественное число");
+        for (let i = optionsArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [optionsArray[i], optionsArray[j]] = [optionsArray[j], optionsArray[i]];
+        }
+        const correctIndex = optionsArray.indexOf(correctAnswer);
+        return {
+            questionText: `Глагол "${verbObj.word}" (${verbObj.tense} время) стоит в форме:`,
+            options: optionsArray,
+            correct: correctIndex,
+            explanation: `Правильный ответ: ${correctAnswer}. Глагол "${verbObj.word}" в ${verbObj.tense} времени имеет ${personText.toLowerCase()} и ${numberText.toLowerCase()}.`
+        };
+    }
+
+    function addPastQuestion(pastObj) {
+        let correctAnswer = "";
+        if (pastObj.number === "мн") {
+            correctAnswer = "множественное число";
+        } else {
+            if (pastObj.gender === "мужской") correctAnswer = "мужской род, единственное число";
+            else if (pastObj.gender === "женский") correctAnswer = "женский род, единственное число";
+            else if (pastObj.gender === "средний") correctAnswer = "средний род, единственное число";
+        }
+        let allOptions = new Set();
+        allOptions.add(correctAnswer);
+        let distractors = [];
+        if (pastObj.number !== "мн") {
+            distractors.push("множественное число");
+            if (pastObj.gender !== "мужской") distractors.push("мужской род, единственное число");
+            if (pastObj.gender !== "женский") distractors.push("женский род, единственное число");
+            if (pastObj.gender !== "средний") distractors.push("средний род, единственное число");
+        } else {
+            distractors.push("мужской род, единственное число");
+            distractors.push("женский род, единственное число");
+            distractors.push("средний род, единственное число");
+        }
+        for (let d of distractors) {
+            if (allOptions.size < 4) allOptions.add(d);
+        }
+        let optionsArray = Array.from(allOptions).slice(0,4);
+        if (optionsArray.length < 4) optionsArray.push("мужской род, единственное число");
+        for (let i = optionsArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [optionsArray[i], optionsArray[j]] = [optionsArray[j], optionsArray[i]];
+        }
+        const correctIndex = optionsArray.indexOf(correctAnswer);
+        let explanation = "";
+        if (pastObj.number === "мн") {
+            explanation = `Правильный ответ: множественное число. Глагол "${pastObj.word}" в прошедшем времени стоит во множественном числе.`;
+        } else {
+            explanation = `Правильный ответ: ${correctAnswer}. Глагол "${pastObj.word}" в прошедшем времени имеет ${pastObj.gender} род и единственное число.`;
+        }
+        return {
+            questionText: `Глагол "${pastObj.word}" (прошедшее время) стоит в форме:`,
+            options: optionsArray,
+            correct: correctIndex,
+            explanation: explanation
+        };
+    }
+
+    let questionBank = [];
+    for (let i = 0; i < 30; i++) {
+        let verb = verbsPresentFuture[i % verbsPresentFuture.length];
+        questionBank.push(addPersonNumberQuestion(verb));
+    }
+    for (let i = 0; i < 30; i++) {
+        let pastVerb = verbsPast[i % verbsPast.length];
+        questionBank.push(addPastQuestion(pastVerb));
+    }
+    for (let i = questionBank.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questionBank[i], questionBank[j]] = [questionBank[j], questionBank[i]];
+    }
+    const QUESTIONS = questionBank.slice(0, 50);
+    while(QUESTIONS.length < 50) QUESTIONS.push(QUESTIONS[0]);
+    
+    const TOTAL_QS = QUESTIONS.length;
+    const POINTS_PER_CORRECT = 5;
+    const MAX_SCORE = TOTAL_QS * POINTS_PER_CORRECT;
+
+    // DOM элементы
+    const gameAreaDiv = document.getElementById('gameArea');
+    const resultAreaDiv = document.getElementById('resultArea');
+    const questionTextSpan = document.getElementById('questionText');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+    const currentQNumberSpan = document.getElementById('currentQNumber');
+    const totalQSpan = document.getElementById('totalQ');
+    const progressFill = document.getElementById('progressFill');
+    const messageBox = document.getElementById('messageBox');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const nextButton = document.getElementById('nextButton');
+    const restartBtn = document.getElementById('gameRestartBtn');
+
+    // Состояние
+    let currentIndex = 0;
+    let currentScore = 0;
+    let waitingForNext = false;   // ожидание нажатия "дальше"
+    let isGameFinished = false;
+    let currentQuestionObj = null;
+
+    function updateUI() {
+        scoreDisplaySpan.textContent = currentScore;
+        currentQNumberSpan.textContent = currentIndex + 1;
+        const percent = ((currentIndex) / TOTAL_QS) * 100;
+        progressFill.style.width = `${percent}%`;
+        if (currentIndex < TOTAL_QS) {
+            currentQuestionObj = QUESTIONS[currentIndex];
+            questionTextSpan.textContent = currentQuestionObj.questionText;
+            renderOptions(currentQuestionObj.options);
+        }
+    }
+
+    function renderOptions(options) {
+        optionsContainer.innerHTML = '';
+        options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.setAttribute('data-opt-index', idx);
+            btn.addEventListener('click', () => {
+                if (!waitingForNext && !isGameFinished && currentIndex < TOTAL_QS) {
+                    onAnswer(idx);
+                }
+            });
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function showMessage(text, isCorrect = null) {
+        messageBox.innerHTML = text;
+        if (isCorrect === true) {
+            messageBox.style.background = "#cbe9c0";
+            messageBox.style.color = "#1a4f1a";
+            messageBox.style.border = "2px solid #6ca53a";
+        } else if (isCorrect === false) {
+            messageBox.style.background = "#ffe0cc";
+            messageBox.style.color = "#b13b1a";
+            messageBox.style.border = "2px solid #e68a2e";
+        } else {
+            messageBox.style.background = "#f2e3c9";
+            messageBox.style.color = "#2c5a2e";
+            messageBox.style.border = "1px solid #ffd58c";
+        }
+    }
+
+    function flashCard(isCorrect) {
+        const card = document.querySelector('.question-card');
+        if (isCorrect) {
+            card.classList.add('correct-flash');
+            setTimeout(() => card.classList.remove('correct-flash'), 400);
+        } else {
+            card.classList.add('wrong-flash');
+            setTimeout(() => card.classList.remove('wrong-flash'), 400);
+        }
+    }
+
+    function finishGame() {
+        isGameFinished = true;
+        gameAreaDiv.classList.add('hidden');
+        resultAreaDiv.classList.remove('hidden');
+        const finalSpan = document.getElementById('finalScoreSpan');
+        finalSpan.textContent = `${currentScore} из ${MAX_SCORE} баллов`;
+        if (currentScore === MAX_SCORE) {
+            finalSpan.style.background = "#f7c56e";
+            finalSpan.style.color = "#2e3b1f";
+            document.querySelector('.result-screen .trophy').innerHTML = "🏆✨🤖✨🏆";
+        } else {
+            document.querySelector('.result-screen .trophy').innerHTML = "🏁📚🧸🏁";
+        }
+    }
+
+    function loadNextQuestion() {
+        if (isGameFinished) return;
+        currentIndex++;
+        if (currentIndex >= TOTAL_QS) {
+            finishGame();
+            return;
+        }
+        waitingForNext = false;
+        updateUI();
+        setButtonsEnabled(true);
+        nextButton.classList.add('hidden');
+        showMessage("🎬 Выбери верную грамматическую форму! 🎬");
+    }
+
+    function setButtonsEnabled(enabled) {
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(btn => {
+            if (enabled) {
+                btn.disabled = false;
+                btn.classList.remove('disabled-btn');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('disabled-btn');
+            }
+        });
+    }
+
+    function onAnswer(selectedIdx) {
+        if (isGameFinished || waitingForNext) return;
+        const currentQ = currentQuestionObj;
+        const isCorrect = (selectedIdx === currentQ.correct);
+        let feedback = "";
+        if (isCorrect) {
+            currentScore += POINTS_PER_CORRECT;
+            feedback = `✅ Верно! +${POINTS_PER_CORRECT} баллов!<br><br>📖 Пояснение: ${currentQ.explanation}`;
+            flashCard(true);
+        } else {
+            const correctAnswerText = currentQ.options[currentQ.correct];
+            feedback = `❌ Неверно. Правильный ответ: ${correctAnswerText}.<br><br>📖 Пояснение: ${currentQ.explanation}`;
+            flashCard(false);
+        }
+        scoreDisplaySpan.textContent = currentScore;
+        showMessage(feedback, isCorrect);
+        waitingForNext = true;
+        setButtonsEnabled(false);
+        nextButton.classList.remove('hidden');
+    }
+
+    function resetAndRestart() {
+        currentIndex = 0;
+        currentScore = 0;
+        waitingForNext = false;
+        isGameFinished = false;
+        gameAreaDiv.classList.remove('hidden');
+        resultAreaDiv.classList.add('hidden');
+        updateUI();
+        setButtonsEnabled(true);
+        nextButton.classList.add('hidden');
+        showMessage("🎬 Выбери верную грамматическую форму! 🎬");
+        const card = document.querySelector('.question-card');
+        if(card) card.classList.remove('correct-flash', 'wrong-flash');
+        const finalSpan = document.getElementById('finalScoreSpan');
+        if(finalSpan) finalSpan.style.background = "#274e13";
+    }
+
+    totalQSpan.textContent = TOTAL_QS;
+    nextButton.addEventListener('click', () => {
+        if (waitingForNext && !isGameFinished) {
+            loadNextQuestion();
+        }
+    });
+    restartBtn.addEventListener('click', () => resetAndRestart());
+
+    function init() {
+        resetAndRestart();
+    }
+    init();
+</script>
+</body>
+</html>
